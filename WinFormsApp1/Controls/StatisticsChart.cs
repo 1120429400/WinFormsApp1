@@ -13,6 +13,7 @@ internal sealed class StatisticsChart : Control
 {
     private readonly List<string> labels = [];
     private readonly List<double> values = [];
+    private readonly List<double> rawValues = [];
 
     public StatisticsChart(StatisticsChartType chartType)
     {
@@ -30,10 +31,17 @@ internal sealed class StatisticsChart : Control
 
     public void SetData(IEnumerable<string> chartLabels, IEnumerable<double> chartValues)
     {
+        SetData(chartLabels, chartValues, chartValues);
+    }
+
+    public void SetData(IEnumerable<string> chartLabels, IEnumerable<double> chartValues, IEnumerable<double> originalValues)
+    {
         labels.Clear();
         values.Clear();
+        rawValues.Clear();
         labels.AddRange(chartLabels);
         values.AddRange(chartValues);
+        rawValues.AddRange(originalValues);
         Invalidate();
     }
 
@@ -142,7 +150,8 @@ internal sealed class StatisticsChart : Control
 
             using Brush itemBrush = new SolidBrush(GetPaletteColor(index));
             graphics.FillRectangle(itemBrush, legendX, legendY + 3, 10, 10);
-            string legend = $"{Shorten(labels[index], 16)}  {values[index]:N0}";
+            double originalValue = rawValues.ElementAtOrDefault(index);
+            string legend = $"{Shorten(labels[index], 16)}  {originalValue:N0}";
             graphics.DrawString(legend, legendFont, legendBrush, new RectangleF(legendX + 16, legendY, legendWidth - 16, 22));
             legendY += 24;
             if (legendY > area.Bottom - 22)

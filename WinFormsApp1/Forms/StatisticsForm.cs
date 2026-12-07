@@ -40,10 +40,7 @@ public partial class StatisticsForm : Form
             connection.Open();
 
             LoadSummary(connection, fromDate, toDate);
-            int dayCount = LoadChart(connection, DailyOrdersQuery, fromDate, toDate, barChart);
-            int categoryCount = LoadChart(connection, CategoryRevenueQuery, fromDate, toDate, pieChart);
-            barChart.Title = dayCount == 1 ? "Orders by day (1 day with data)" : "Orders by day";
-            pieChart.Title = categoryCount == 1 ? "Revenue by category (1 category)" : "Revenue by category";
+            LoadReportGroupCharts(connection, fromDate, toDate);
         }
         catch (Exception ex)
         {
@@ -71,21 +68,30 @@ public partial class StatisticsForm : Form
         lblAverageOrder.Text = averageOrder.ToString("N0") + " ₫";
     }
 
-    private static int LoadChart(SqlConnection connection, string query, DateTime fromDate, DateTime toDate, StatisticsChart chart)
+    private void LoadReportGroupCharts(SqlConnection connection, DateTime fromDate, DateTime toDate)
     {
         List<string> labels = [];
         List<double> values = [];
-        using SqlCommand command = CreateDateCommand(query, connection, fromDate, toDate);
+        using SqlCommand command = CreateDateCommand(ReportGroupsQuery, connection, fromDate, toDate);
         using SqlDataReader reader = command.ExecuteReader();
-        while (reader.Read())
+        if (reader.Read())
         {
-            labels.Add(reader.GetString(0));
+            labels.Add("Daily Orders");
+            values.Add(Convert.ToDouble(reader.GetValue(0), System.Globalization.CultureInfo.InvariantCulture));
+            labels.Add("Sales Summary");
             values.Add(Convert.ToDouble(reader.GetValue(1), System.Globalization.CultureInfo.InvariantCulture));
+            labels.Add("Customer Orders");
+            values.Add(Convert.ToDouble(reader.GetValue(2), System.Globalization.CultureInfo.InvariantCulture));
+            labels.Add("Menu Item Sales");
+            values.Add(Convert.ToDouble(reader.GetValue(3), System.Globalization.CultureInfo.InvariantCulture));
         }
 
-        chart.SetData(labels, values);
-
-        return labels.Count;
+        barChart.SetData(labels, values);
+        pieChart.SetData(labels, values);
+        barChart.Title = "Rows returned by report group";
+        pieChart.Title = "Row distribution by report group";
+        barChart.Invalidate();
+        pieChart.Invalidate();
     }
 
     private void SetDefaultFromDate()
@@ -137,21 +143,36 @@ public partial class StatisticsForm : Form
         FROM [Order] o
         WHERE o.Order_Date >= @FromDate AND o.Order_Date < @ToDate";
 
-    private const string DailyOrdersQuery = @"
-        SELECT CONVERT(varchar(10), CAST(o.Order_Date AS date), 103),
-               COUNT(o.Order_ID)
-        FROM [Order] o
-        WHERE o.Order_Date >= @FromDate AND o.Order_Date < @ToDate
-        GROUP BY CAST(o.Order_Date AS date)
-        ORDER BY CAST(o.Order_Date AS date)";
-
-    private const string CategoryRevenueQuery = @"
-        SELECT COALESCE(NULLIF(m.Category, ''), 'Other'),
-               SUM(od.Quantity * m.Price)
-        FROM Menu_Item m
-        INNER JOIN Order_Detail od ON m.Item_ID = od.Item_ID
-        INNER JOIN [Order] o ON od.Order_ID = o.Order_ID
-        WHERE o.Order_Date >= @FromDate AND o.Order_Date < @ToDate
-        GROUP BY COALESCE(NULLIF(m.Category, ''), 'Other')
-        ORDER BY SUM(od.Quantity * m.Price) DESC";
+    private const string ReportGroupsQuery = @"
+        SELECT
+            (SELECT COUNT(*)
+             FROM
+             (
+                 SELECT CAST(o.Order_Date AS date) AS OrderDay
+                 FROM [Order] o
+                 WHERE o.Order_Date >= @FromDate AND o.Order_Date < @ToDate
+                 GROUP BY CAST(o.Order_Date AS date)
+             ) AS DailyOrderRows),
+            (SELECT CASE WHEN EXISTS
+             (
+                 SELECT 1
+                 FROM [Order] o
+                 WHERE o.Order_Date >= @FromDate AND o.Order_Date < @ToDate
+             ) THEN 1 ELSE 0 END),
+            (SELECT COUNT(*)
+             FROM
+             (
+                 SELECT DISTINCT o.Customer_ID
+                 FROM [Order] o
+                 WHERE o.Order_Date >= @FromDate AND o.Order_Date < @ToDate
+                   AND o.Customer_ID IS NOT NULL
+             ) AS CustomerOrderRows),
+            (SELECT COUNT(*)
+             FROM
+             (
+                 SELECT DISTINCT od.Item_ID
+                 FROM Order_Detail od
+                 INNER JOIN [Order] o ON od.Order_ID = o.Order_ID
+                 WHERE o.Order_Date >= @FromDate AND o.Order_Date < @ToDate
+             ) AS MenuItemSalesRows)";
 }
