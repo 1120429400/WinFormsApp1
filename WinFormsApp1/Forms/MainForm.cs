@@ -65,6 +65,12 @@ namespace WinFormsApp1
             reportForm.Show();
         }
 
+        private void btnStatistics_Click(object sender, EventArgs e)
+        {
+            StatisticsForm statisticsForm = new StatisticsForm();
+            statisticsForm.Show();
+        }
+
         private void MainForm_Load(object sender, EventArgs e)
         {
 

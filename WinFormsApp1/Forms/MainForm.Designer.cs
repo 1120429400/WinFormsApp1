@@ -35,6 +35,7 @@
             btnOrder = new Button();
             btnMenu = new Button();
             btnReports = new Button();
+            btnStatistics = new Button();
             SuspendLayout();
             // 
             // lblTitle
@@ -113,12 +114,24 @@
             btnReports.UseVisualStyleBackColor = true;
             btnReports.Click += btnReports_Click;
             // 
+            // btnStatistics
+            // 
+            btnStatistics.Font = new Font("Segoe UI", 20F);
+            btnStatistics.Location = new Point(51, 523);
+            btnStatistics.Name = "btnStatistics";
+            btnStatistics.Size = new Size(452, 112);
+            btnStatistics.TabIndex = 7;
+            btnStatistics.Text = "Statistics Dashboard 📈";
+            btnStatistics.UseVisualStyleBackColor = true;
+            btnStatistics.Click += btnStatistics_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImageLayout = ImageLayout.Stretch;
-            ClientSize = new Size(1082, 653);
+            ClientSize = new Size(1082, 680);
+            Controls.Add(btnStatistics);
             Controls.Add(btnReports);
             Controls.Add(btnMenu);
             Controls.Add(btnOrder);
@@ -143,5 +156,6 @@
         private Button btnOrder;
         private Button btnMenu;
         private Button btnReports;
+        private Button btnStatistics;
     }
 }

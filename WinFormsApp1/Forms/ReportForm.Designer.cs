@@ -3,16 +3,16 @@
     partial class ReportForm
     {
         private System.ComponentModel.IContainer components = null;
-        private System.Windows.Forms.Label lblReportType;
-        private System.Windows.Forms.ComboBox cmbReportType;
-        private System.Windows.Forms.Label lblFromDate;
-        private System.Windows.Forms.DateTimePicker dtpFromDate;
-        private System.Windows.Forms.Label lblToDate;
-        private System.Windows.Forms.DateTimePicker dtpToDate;
-        private System.Windows.Forms.Button btnGenerate;
-        private System.Windows.Forms.GroupBox grpReportResult;
-        private System.Windows.Forms.DataGridView dgvReport;
-        private System.Windows.Forms.Button btnExport;
+        private Label lblReportType;
+        private ComboBox cmbReportType;
+        private Label lblFromDate;
+        private DateTimePicker dtpFromDate;
+        private Label lblToDate;
+        private DateTimePicker dtpToDate;
+        private Button btnGenerate;
+        private GroupBox grpReportResult;
+        private DataGridView dgvReport;
+        private Button btnExport;
 
         protected override void Dispose(bool disposing)
         {

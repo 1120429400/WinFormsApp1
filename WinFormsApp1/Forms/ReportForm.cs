@@ -13,10 +13,6 @@ namespace WinFormsApp1
             InitializeComponent();
         }
 
-
-
-
-
         private void ReportForm_Load(object sender, EventArgs e)
         {
             // Mặc định chọn báo cáo đầu tiên
@@ -26,10 +22,6 @@ namespace WinFormsApp1
             dtpFromDate.Value = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
             dtpToDate.Value = DateTime.Now;
         }
-
-
-
-
 
         // Xử lý khi nhấn nút Generate
         private void btnGenerate_Click_1(object sender, EventArgs e)
@@ -68,10 +60,6 @@ namespace WinFormsApp1
             }
         }
 
-
-
-
-
         // Báo cáo đơn hàng theo ngày
         private void GenerateDailyOrdersReport(DateTime fromDate, DateTime toDate)
         {
@@ -88,10 +76,6 @@ namespace WinFormsApp1
             LoadReportData(query, fromDate, toDate);
         }
 
-
-
-
-
         // Báo cáo tổng quan doanh thu
         private void GenerateSalesSummaryReport(DateTime fromDate, DateTime toDate)
         {
@@ -107,10 +91,6 @@ namespace WinFormsApp1
 
             LoadReportData(query, fromDate, toDate);
         }
-
-
-
-
 
         // Báo cáo đơn hàng theo khách hàng
         private void GenerateCustomerOrdersReport(DateTime fromDate, DateTime toDate)
@@ -129,10 +109,6 @@ namespace WinFormsApp1
 
             LoadReportData(query, fromDate, toDate);
         }
-
-
-
-
 
         // Báo cáo doanh số món ăn
         private void GenerateMenuItemSalesReport(DateTime fromDate, DateTime toDate)
@@ -153,10 +129,6 @@ namespace WinFormsApp1
 
             LoadReportData(query, fromDate, toDate);
         }
-
-
-
-
 
         // Hàm chung để load dữ liệu báo cáo
         private void LoadReportData(string query, DateTime fromDate, DateTime toDate)
@@ -185,10 +157,6 @@ namespace WinFormsApp1
                 }
             }
         }
-
-
-
-
 
         // Xử lý khi nhấn nút Export
         private void btnExport_Click_1(object sender, EventArgs e)
